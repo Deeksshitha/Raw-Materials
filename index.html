@@ -1,0 +1,3480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Raw-Material Sourcing Dashboard — Paint Manufacturing</title>
+  <meta name="description"
+    content="Data-driven dashboard for paint product raw-material sourcing, vendor comparison, cost optimization, timeline planning, and sales analytics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== CSS RESET & VARIABLES ===== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Sidebar */
+      --sidebar-bg: #0f0e2a;
+      --sidebar-w: 260px;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: linear-gradient(135deg, #6366f1, #8b5cf6);
+
+      /* Misc */
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      function processUploadedRecords(records, fileName = 'CSV', showAlert = true) {
+
+          if (!records || records.length === 0) {
+            alert('Could not load records. Please check that the CSV file contains data.');
+    }
+
+          allData = records;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--main-bg);
+      color: var(--text-primary);
+      display: flex;
+          if (showAlert) alert('Dataset saved to MongoDB and loaded! ' + allData.length + ' records are available.');
+      overflow-x: hidden;
+    }
+          alert('Error displaying records: ' + err.message);
+    h1,
+    h2,
+
+      async function processUploadedCSV(csvText, fileName = 'CSV') {
+        try {
+          const response = await fetch('/api/datasets/import', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fileName, csvText })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not save dataset.');
+          processUploadedRecords(result.records, fileName);
+        } catch (err) {
+          console.error(err);
+          alert('MongoDB upload failed: ' + err.message + '\nStart the app with npm start and check your .env MongoDB connection.');
+        }
+      }
+
+      async function loadStoredDataset() {
+        try {
+          const response = await fetch('/api/records');
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not load saved records.');
+          if (result.records.length) processUploadedRecords(result.records, result.fileName || 'MongoDB', false);
+        } catch (err) {
+          console.warn('MongoDB dataset is not available:', err.message);
+        }
+      }
+    h3,
+    h4,
+    h5 {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-weight: 700;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      padding: 28px 24px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-brand .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--sidebar-active);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .sidebar-brand .brand-text h3 {
+      color: var(--text-white);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sidebar-brand .brand-text p {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .sidebar-nav {
+      padding: 18px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav .nav-label {
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 16px 12px 8px;
+      font-weight: 600;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-item:hover {
+      color: rgba(255, 255, 255, 0.9);
+      background: var(--sidebar-hover);
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: var(--sidebar-active);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+    }
+
+    .nav-item .nav-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .upload-btn {
+      width: 100%;
+      padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .upload-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.9);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    #csvUpload {
+      display: none;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .topbar h1 {
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar h1 .tab-emoji {
+      font-size: 1.4rem;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .topbar-meta .data-badge {
+      background: var(--success-light);
+      color: #065f46;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .content {
+      padding: 28px 32px;
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== KPI CARDS ROW ===== */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      padding: 22px 24px;
+      box-shadow: var(--card-shadow);
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: var(--card-radius) var(--card-radius) 0 0;
+    }
+
+    .kpi-card:nth-child(1)::before {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+
+    .kpi-card:nth-child(2)::before {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .kpi-card:nth-child(3)::before {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .kpi-card:nth-child(4)::before {
+      background: linear-gradient(90deg, #06b6d4, #22d3ee);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card .kpi-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-card .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kpi-card .kpi-sub .trend-up {
+      color: var(--success);
+    }
+
+    .kpi-card .kpi-sub .trend-down {
+      color: var(--danger);
+    }
+
+    /* ===== PRODUCT CARDS GRID ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      padding: 0;
+      box-shadow: var(--card-shadow);
+      transition: all var(--transition);
+      overflow: hidden;
+      animation: slideUp 0.5s ease backwards;
+    }
+
+    .product-card:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .product-card:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    .product-card:nth-child(3) {
+      animation-delay: 0.15s;
+    }
+
+    .product-card:nth-child(4) {
+      animation-delay: 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .product-card-header {
+      padding: 22px 24px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .product-card-header .product-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .product-card:nth-child(1) .product-icon {
+      background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+    }
+
+    .product-card:nth-child(2) .product-icon {
+      background: linear-gradient(135deg, #d1fae5, #6ee7b7);
+    }
+
+    .product-card:nth-child(3) .product-icon {
+      background: linear-gradient(135deg, #fef3c7, #fcd34d);
+    }
+
+    .product-card:nth-child(4) .product-icon {
+      background: linear-gradient(135deg, #cffafe, #67e8f9);
+    }
+
+    .product-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-stable {
+      background: var(--success-light);
+      color: #065f46;
+    }
+
+    .badge-declining {
+      background: var(--warning-light);
+      color: #92400e;
+    }
+
+    .badge-growing {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .product-card-body {
+      padding: 4px 24px 20px;
+    }
+
+    .product-card-body h3 {
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .product-card-body .product-category {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .product-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .product-stat {
+      background: var(--input-bg);
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .product-stat .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .product-stat .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.text-success {
+      color: var(--success);
+    }
+
+    .stat-value.text-primary {
+      color: var(--primary);
+    }
+
+    .product-card-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .product-card-footer .last-sales {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .product-card-footer .last-sales strong {
+      color: var(--text-primary);
+    }
+
+    .view-details-btn {
+      padding: 6px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .view-details-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ===== SECTION CARDS ===== */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-header h2 {
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header h2 .section-emoji {
+      font-size: 1.2rem;
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    /* ===== FILTERS BAR ===== */
+    .filters-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-select,
+    .filter-input {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      transition: all var(--transition);
+      min-width: 170px;
+    }
+
+    .filter-select:focus,
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-input-wrap .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 9px 14px 9px 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      transition: all var(--transition);
+    }
+
+    .search-input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    /* ===== DATA TABLE ===== */
+    .data-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .data-table thead th {
+      background: var(--input-bg);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition);
+    }
+
+    .data-table thead th:hover {
+      background: #e2e8f0;
+    }
+
+    .data-table thead th.sorted-asc::after {
+      content: ' ↑';
+      color: var(--primary);
+    }
+
+    .data-table thead th.sorted-desc::after {
+      content: ' ↓';
+      color: var(--primary);
+    }
+
+    .data-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+    }
+
+    .data-table tbody tr:hover {
+      background: rgba(99, 102, 241, 0.03);
+    }
+
+    .data-table tbody tr.best-row {
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .data-table tbody tr.selected-vendor-row {
+      background: rgba(16, 185, 129, 0.1) !important;
+      outline: 2px solid #10b981;
+      outline-offset: -2px;
+    }
+
+    .vendor-preset-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .vendor-preset-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .vendor-preset-btn.active {
+      background: #10b981;
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .data-table tbody td {
+      padding: 12px 16px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--success-light);
+      color: #065f46;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .rating-stars {
+      color: var(--warning);
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+    }
+
+    .rating-num {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    /* ===== COST OPTIMIZER ===== */
+    .optimizer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .optimizer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cost-summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .cost-summary-card {
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .cost-summary-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .cost-summary-card.optimized {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #a7f3d0;
+    }
+
+    .cost-summary-card.average {
+      background: linear-gradient(135deg, #fefce8, #fef3c7);
+      border: 1px solid #fde68a;
+    }
+
+    .cost-summary-card.savings {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border: 1px solid #c4b5fd;
+    }
+
+    .cost-summary-card .cost-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .cost-summary-card .cost-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cost-summary-card.optimized .cost-label {
+      color: #065f46;
+    }
+
+    .cost-summary-card.optimized .cost-value {
+      color: #059669;
+    }
+
+    .cost-summary-card.average .cost-label {
+      color: #92400e;
+    }
+
+    .cost-summary-card.average .cost-value {
+      color: #d97706;
+    }
+
+    .cost-summary-card.savings .cost-label {
+      color: #5b21b6;
+    }
+
+    .cost-summary-card.savings .cost-value {
+      color: #7c3aed;
+    }
+
+    .bom-material-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--input-bg);
+      transition: all var(--transition);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bom-material-row:hover {
+      background: #e2e8f0;
+    }
+
+    .bom-material-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .bom-material-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .bom-material-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .bom-vendor-name {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .bom-price {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    /* ===== TIMELINE PLANNER ===== */
+    .timeline-controls {
+      display: flex;
+      gap: 16px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .date-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .date-input-group label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .date-input-group input[type="date"] {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      transition: all var(--transition);
+    }
+
+    .date-input-group input[type="date"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .generate-btn {
+      padding: 10px 24px;
+      background: var(--sidebar-active);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .gantt-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gantt-phase {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+      animation: slideUp 0.5s ease backwards;
+    }
+
+    .gantt-phase:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .gantt-phase:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    .gantt-phase:nth-child(3) {
+      animation-delay: 0.15s;
+    }
+
+    .gantt-phase:nth-child(4) {
+      animation-delay: 0.2s;
+    }
+
+    .gantt-phase:nth-child(5) {
+      animation-delay: 0.25s;
+    }
+
+    .gantt-phase:nth-child(6) {
+      animation-delay: 0.3s;
+    }
+
+    .gantt-phase:hover {
+      box-shadow: var(--card-shadow-hover);
+      transform: translateX(4px);
+    }
+
+    .gantt-phase-label {
+      width: 240px;
+      min-width: 240px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+    }
+
+    .gantt-phase-label .phase-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .gantt-phase-label .phase-dates {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .gantt-phase-bar-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      position: relative;
+    }
+
+    .gantt-phase-bar {
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #fff;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      min-width: 60px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .phase-color-0 {
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+    }
+
+    .phase-color-1 {
+      background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    }
+
+    .phase-color-2 {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee);
+    }
+
+    .phase-color-3 {
+      background: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    .phase-color-4 {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    }
+
+    .phase-color-5 {
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+    }
+
+    .timeline-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .timeline-stat {
+      background: var(--card-bg);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .timeline-stat .ts-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .timeline-stat .ts-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ===== CHARTS ===== */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1000px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 24px;
+    }
+
+    .chart-card h3 {
+      font-size: 1rem;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .chart-card canvas {
+      max-height: 320px;
+    }
+
+    /* ===== SALES ANALYTICS ===== */
+    .analytics-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .analytics-kpi {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .analytics-kpi::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .analytics-kpi:nth-child(1)::after {
+      background: var(--primary);
+    }
+
+    .analytics-kpi:nth-child(2)::after {
+      background: var(--success);
+    }
+
+    .analytics-kpi:nth-child(3)::after {
+      background: var(--warning);
+    }
+
+    .analytics-kpi:nth-child(4)::after {
+      background: var(--info);
+    }
+
+    .analytics-kpi:nth-child(5)::after {
+      background: var(--rose);
+    }
+
+    .analytics-kpi .ak-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .analytics-kpi .ak-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* ===== EXPLANATION PANELS ===== */
+    .explain-panel {
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+
+    .explain-panel h4 {
+      color: var(--primary-dark);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .explain-panel p {
+      color: #4338ca;
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    .explain-panel .formula {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      color: #3730a3;
+      overflow-x: auto;
+    }
+
+    /* ===== FLOW DIAGRAM ===== */
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 20px 0;
+      overflow-x: auto;
+      margin-bottom: 8px;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 130px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .flow-step:nth-child(1) .flow-step-icon {
+      background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+    }
+
+    .flow-step:nth-child(2) .flow-step-icon {
+      background: linear-gradient(135deg, #dbeafe, #93c5fd);
+    }
+
+    .flow-step:nth-child(3) .flow-step-icon {
+      background: linear-gradient(135deg, #d1fae5, #6ee7b7);
+    }
+
+    .flow-step:nth-child(4) .flow-step-icon {
+      background: linear-gradient(135deg, #fef3c7, #fcd34d);
+    }
+
+    .flow-step:nth-child(5) .flow-step-icon {
+      background: linear-gradient(135deg, #cffafe, #67e8f9);
+    }
+
+    .flow-step:nth-child(6) .flow-step-icon {
+      background: linear-gradient(135deg, #fce7f3, #f9a8d4);
+    }
+
+    .flow-step-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 120px;
+    }
+
+    .flow-arrow {
+      font-size: 1.3rem;
+      color: var(--text-light);
+      flex-shrink: 0;
+      margin: 0 2px;
+      transform: translateY(-12px);
+    }
+
+    /* ===== MOBILE BURGER ===== */
+    .mobile-burger {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 200;
+      width: 42px;
+      height: 42px;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 90;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .mobile-burger {
+        display: flex;
+      }
+
+      .topbar {
+        padding-left: 68px;
+      }
+
+      .content {
+        padding: 20px 16px;
+      }
+
+      .kpi-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cost-summary-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .gantt-phase-label {
+        width: 160px;
+        min-width: 160px;
+      }
+    }
+
+    /* ===== MISC UTILITIES ===== */
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-1 {
+      margin-top: 8px;
+    }
+
+    .mt-2 {
+      margin-top: 16px;
+    }
+
+    .mt-3 {
+      margin-top: 24px;
+    }
+
+    .mb-2 {
+      margin-bottom: 16px;
+    }
+
+    .mb-3 {
+      margin-bottom: 24px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .results-count {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .results-count strong {
+      color: var(--primary);
+    }
+
+    .price-highlight {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+    }
+
+    .product-select-bar {
+      margin-bottom: 20px;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Mobile burger -->
+  <button class="mobile-burger" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🎨</div>
+      <div class="brand-text">
+        <h3>PaintSource Pro</h3>
+        <p>Raw Material Dashboard</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a class="nav-item active" data-tab="overview" id="nav-overview">
+        <span class="nav-icon">📊</span> Product Overview
+      </a>
+      <a class="nav-item" data-tab="vendor" id="nav-vendor">
+        <span class="nav-icon">🔍</span> Vendor Search
+      </a>
+      <a class="nav-item" data-tab="optimizer" id="nav-optimizer">
+        <span class="nav-icon">💰</span> Cost Optimizer
+      </a>
+      <a class="nav-item" data-tab="purchase" id="nav-purchase">
+        <span class="nav-icon">🛒</span> Purchase Order
+      </a>
+
+      <div class="nav-label">Planning</div>
+      <a class="nav-item" data-tab="timeline" id="nav-timeline">
+        <span class="nav-icon">📅</span> Timeline Planner
+      </a>
+      <a class="nav-item" data-tab="sales" id="nav-sales">
+        <span class="nav-icon">📈</span> Sales & Analytics
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="upload-btn" id="uploadTrigger">
+        <span>📂</span> Upload New Dataset
+      </button>
+      <input type="file" id="csvUpload" accept=".csv">
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <h1 id="topbarTitle"><span class="tab-emoji">📊</span> Product Overview</h1>
+      <div class="topbar-meta">
+        <span class="data-badge" id="dataBadge">● No dataset loaded (0 records)</span>
+        <span id="lastUpdated"></span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <div class="tab-content active" id="tab-overview">
+        <!-- Workflow explanation -->
+        <div class="explain-panel">
+          <h4>💡 How This Dashboard Works</h4>
+          <p>This dashboard mirrors your real-world workflow: <strong>Select a product → View its Bill of Materials →
+              Compare vendor quotes → Find the cheapest combination → Plan the launch timeline → Check past sales to
+              justify the decision.</strong> Everything is data-driven — update the dataset and the entire dashboard
+            recalculates automatically.</p>
+        </div>
+
+        
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-row" id="overviewKPIs"></div>
+
+        <!-- Product Cards -->
+        <div class="section-card">
+          <div class="section-header">
+            <h2><span class="section-emoji">🎨</span> Product Portfolio</h2>
+          </div>
+          <div class="section-body">
+            <div class="product-grid" id="productGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: VENDOR SEARCH ==================== -->
+      <div class="tab-content" id="tab-vendor">
+        <div class="explain-panel">
+          <h4>💡 Vendor Search & Comparison</h4>
+          <p>Search and filter all vendor quotes across every raw material. The <strong>green "Best Price"
+              badge</strong> marks the cheapest vendor for each material within each product. Use the filters to narrow
+            down by product, material, vendor, or location. Click column headers to sort.</p>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2><span class="section-emoji">🔍</span> All Vendor Quotes</h2>
+            <div class="results-count" id="vendorResultsCount"></div>
+          </div>
+          <div class="section-body">
+            <div class="filters-bar" id="vendorFilters">
+              <div class="filter-group">
+                <label>Product</label>
+                <select class="filter-select" id="filterProduct">
+                  <option value="">All Products</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label>Material</label>
+                <select class="filter-select" id="filterMaterial">
+                  <option value="">All Materials</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label>Vendor</label>
+                <select class="filter-select" id="filterVendor">
+                  <option value="">All Vendors</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label>Location</label>
+                <select class="filter-select" id="filterLocation">
+                  <option value="">All Locations</option>
+                </select>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table" id="vendorTable">
+                <thead>
+                  <tr>
+                    <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllVendors" title="Select All"></th>
+                    <th data-sort="record_id">ID</th>
+                    <th data-sort="product_name">Product</th>
+                    <th data-sort="material_name">Material</th>
+                    <th data-sort="unit">Unit</th>
+                    <th data-sort="vendor_name">Vendor</th>
+                    <th data-sort="vendor_location">Location</th>
+                    <th data-sort="price_per_unit">Price/Unit (₹)</th>
+                    <th data-sort="min_order_qty">Min Qty</th>
+                    <th data-sort="lead_time_days">Lead Time</th>
+                    <th data-sort="vendor_rating">Rating</th>
+                    <th data-sort="quote_date">Quote Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="vendorTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Selected Vendor Category Card (Best / Average / Costly) -->
+            <div class="section-card mt-3" style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); border: 2px solid #cbd5e1;">
+              <div class="section-header" style="background: #fff;">
+                <h2><span class="section-emoji">🏷️</span> Selected Vendor Price Categories & Finalization</h2>
+                <span id="selectedVendorCountBadge" class="best-badge" style="background:#6366f1; color:#fff;">All Quotes Active</span>
+              </div>
+              <div class="section-body">
+                <div class="cost-summary-cards" style="margin-bottom: 16px;">
+                  <div class="cost-summary-card optimized">
+                    <div class="cost-label">🟢 Best (Cheapest Price)</div>
+                    <div class="cost-value" id="catBestPrice">₹0.00</div>
+                    <div style="font-size:0.75rem; margin-top:4px; color:#065f46;" id="catBestVendor">Lowest quote among checked</div>
+                  </div>
+                  <div class="cost-summary-card average">
+                    <div class="cost-label">🟡 Average Quote Price</div>
+                    <div class="cost-value" id="catAvgPrice">₹0.00</div>
+                    <div style="font-size:0.75rem; margin-top:4px; color:#92400e;" id="catAvgVendor">Mean price of checked quotes</div>
+                  </div>
+                  <div class="cost-summary-card savings" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color:#fca5a5;">
+                    <div class="cost-label" style="color:#991b1b;">🔴 Costly (Highest Price)</div>
+                    <div class="cost-value" id="catCostlyPrice" style="color:#dc2626;">₹0.00</div>
+                    <div style="font-size:0.75rem; margin-top:4px; color:#991b1b;" id="catCostlyVendor">Highest quote among checked</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
+                  <div>
+                    <h4 style="color:var(--text-primary); font-size: 0.95rem;">Satisfied with vendor selection?</h4>
+                    <p style="color:var(--text-secondary); font-size: 0.8rem;">Finalize this product to perform full BOM cost optimization.</p>
+                  </div>
+                  <button class="generate-btn" id="btnFinalizeVendorSelection" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 12px 24px; font-size: 0.95rem;">
+                    Finalize Product & Optimize Cost →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: COST OPTIMIZER ==================== -->
+      <div class="tab-content" id="tab-optimizer">
+        <div class="explain-panel">
+          <h4>💡 Cost Optimization Calculator</h4>
+          <p>Select a product to see its Bill of Materials. The system automatically picks the <strong>cheapest vendor
+              for each material</strong> (not one vendor for everything) and calculates the optimized total cost. You
+            can see how much you save compared to the average market price.</p>
+          <div class="formula">Optimized Unit Cost = Σ (lowest price for material_i × 1 unit) &nbsp;&nbsp;for every
+            material i in the BOM</div>
+        </div>
+
+        <div class="product-select-bar">
+          <div class="filter-group">
+            <label>Select Product</label>
+            <select class="filter-select" id="optimizerProduct"
+              style="min-width: 280px; font-size: 1rem; padding: 12px 18px;"></select>
+          </div>
+        </div>
+
+        <div class="cost-summary-cards" id="costSummaryCards"></div>
+
+        <div class="optimizer-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <h2><span class="section-emoji">📋</span> Optimized Bill of Materials</h2>
+            </div>
+            <div class="section-body" id="bomBreakdown"></div>
+          </div>
+          <div class="section-card">
+            <div class="section-header">
+              <h2><span class="section-emoji">🍩</span> Cost Breakdown</h2>
+            </div>
+            <div class="section-body">
+              <canvas id="costPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card mt-3" id="optimizerDetailCard">
+          <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2><span class="section-emoji">📊</span> All Vendors Comparison for Selected Product</h2>
+              <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Click on any vendor row or radio button to choose that vendor for the material.</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="vendorPresetButtons">
+              <button type="button" class="vendor-preset-btn" onclick="setAllVendorsCriteria('cheapest')">⚡ Lowest Price</button>
+              <button type="button" class="vendor-preset-btn" onclick="setAllVendorsCriteria('highest_rating')">⭐ Highest Rated</button>
+              <button type="button" class="vendor-preset-btn" onclick="setAllVendorsCriteria('fastest_lead')">⏱️ Fastest Delivery</button>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="data-table-wrap">
+              <table class="data-table" id="optimizerDetailTable">
+                <thead>
+                  <tr>
+                    <th style="width: 50px; text-align: center;">Select</th>
+                    <th>Material</th>
+                    <th>Vendor</th>
+                    <th>Location</th>
+                    <th>Price/Unit (₹)</th>
+                    <th>Lead Time</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="optimizerDetailBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent Purchase Order Box inside Cost Optimizer -->
+        <div class="section-card mt-3" id="purchaseBoxCard" style="background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fdba74; display: none;">
+          <div class="section-header" style="background: rgba(255, 247, 237, 0.8);">
+            <h2><span class="section-emoji">🛒</span> Confirm Raw Material Purchase Order</h2>
+            <span style="background:#ea580c; color:#fff; padding: 4px 12px; border-radius: 20px; font-weight:700; font-size:0.75rem;">Step 5: Purchase Execution</span>
+          </div>
+          <div class="section-body">
+            <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
+              <div style="flex: 1; min-width: 280px;">
+                <h4 style="color:#9a3412; margin-bottom: 6px; font-size: 1.1rem;">Ready to place order for <span id="purchaseBoxProdName">Selected Product</span>?</h4>
+                <p style="color:#c2410c; font-size: 0.85rem; line-height: 1.5;">
+                  Clicking <strong>Place Purchase Order</strong> locks in your chosen vendor quotes, calculates exact material costs, and transfers real vendor lead times into the <strong>Timeline Planner</strong>.
+                </p>
+                <div style="margin-top: 12px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                  <div class="filter-group">
+                    <label style="color:#9a3412; font-weight: 700;">Target Production Batch Size (Units)</label>
+                    <input type="number" id="purchaseBatchQty" value="1000" min="100" step="100" style="padding: 8px 14px; border: 1px solid #fdba74; border-radius: 8px; width: 160px; font-size: 0.95rem; font-weight: 700;">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <button class="generate-btn" id="btnExecutePurchase" style="background: linear-gradient(135deg, #ea580c, #c2410c); font-size: 1.05rem; padding: 14px 28px; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);">
+                  🛒 Place Purchase Order & Calculate Timeline →
+                </button>
+              </div>
+            </div>
+            <div id="purchaseResultNotice" style="margin-top: 16px; display: none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: PURCHASE ORDER ==================== -->
+      <div class="tab-content" id="tab-purchase">
+        <div class="explain-panel" style="background: linear-gradient(135deg, #fff7ed, #ffedd5); border-color: #fdba74;">
+          <h4 style="color: #9a3412;">💡 Purchase Order & Cost Optimization Step</h4>
+          <p style="color: #c2410c;">Select a product and batch size below. When you click <strong>Confirm & Place Order</strong>, cost optimization is performed across all BOM raw materials, locking in vendor lead times to calculate an accurate schedule in the <strong>Timeline Planner</strong>.</p>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2><span class="section-emoji">📦</span> Select Product to Purchase</h2>
+          </div>
+          <div class="section-body">
+            <div class="product-select-bar" style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
+              <div class="filter-group">
+                <label>Product Selection</label>
+                <select class="filter-select" id="purchaseTabProductSelect" style="min-width: 280px; font-size: 1rem; padding: 12px 18px;"></select>
+              </div>
+              <div class="filter-group">
+                <label>Batch Size (Units)</label>
+                <input type="number" id="purchaseTabBatchInput" value="1000" min="100" step="100" class="filter-input" style="min-width: 140px; font-size: 1rem; padding: 12px 18px; font-weight: 700;">
+              </div>
+            </div>
+
+            <div id="purchaseTabSummaryCards" class="cost-summary-cards mt-3"></div>
+
+            <div class="section-card mt-3" style="background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fdba74;">
+              <div class="section-header" style="background: rgba(255, 247, 237, 0.8);">
+                <h2><span class="section-emoji">🛒</span> Purchase Execution Box</h2>
+              </div>
+              <div class="section-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                  <div>
+                    <h3 style="color:#9a3412; font-size:1.1rem; margin-bottom:4px;">Execute Purchase & Trigger Timeline Planning</h3>
+                    <p style="color:#c2410c; font-size:0.85rem;">Lock in supplier quotes for this batch and calculate real-time sourcing timelines.</p>
+                  </div>
+                  <button class="generate-btn" id="btnConfirmTabPurchase" style="background: linear-gradient(135deg, #ea580c, #c2410c); font-size: 1.05rem; padding: 14px 28px;">
+                    🛒 Confirm Purchase Order & Calculate Timeline →
+                  </button>
+                </div>
+                <div id="purchaseTabNotice" style="margin-top: 16px; display: none;"></div>
+              </div>
+            </div>
+
+            <div class="section-card mt-3">
+              <div class="section-header">
+                <h2><span class="section-emoji">📋</span> Selected Vendors & Materials for Order</h2>
+              </div>
+              <div class="section-body" id="purchaseTabBOM"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: TIMELINE PLANNER ==================== -->
+      <div class="tab-content" id="tab-timeline">
+        <div class="explain-panel">
+          <h4>💡 Sourcing-to-Launch Timeline Planner</h4>
+          <p>Enter any <strong>start date</strong> and <strong>end date</strong>. The system splits the total days into
+            6 phases by percentage, then shows each phase with <strong>real calendar dates</strong>. Works for a 2-week
+            rush launch or a 3-month planned rollout — no manually typed month names.</p>
+          <div class="formula">Total days = end_date − start_date &nbsp;|&nbsp; Phase length = Total days × phase%
+            &nbsp;|&nbsp; Phase start = prev phase end</div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2><span class="section-emoji">📅</span> Generate Schedule</h2>
+          </div>
+          <div class="section-body">
+            <div class="timeline-controls">
+              <div class="date-input-group">
+                <label>Start Date (Sourcing Begins)</label>
+                <input type="date" id="timelineStart">
+              </div>
+              <div class="date-input-group">
+                <label>End Date (Market Launch)</label>
+                <input type="date" id="timelineEnd">
+              </div>
+              <button class="generate-btn" id="generateTimeline">🚀 Generate Schedule</button>
+            </div>
+
+            <div id="timelineOutput"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 5: SALES & ANALYTICS ==================== -->
+      <div class="tab-content" id="tab-sales">
+        <div class="explain-panel" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+          <div>
+            <h4 style="margin-bottom:4px;">💡 This Year (2026) Sales & Profit Performance</h4>
+            <p style="margin:0;">Explore current year sales history, units sold, profit margins, revenue vs cost, and next month demand forecasts.</p>
+          </div>
+          <button class="generate-btn" id="btnToggleYoYSpace" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); font-size: 0.88rem; padding: 10px 18px; white-space:nowrap; box-shadow: 0 4px 12px rgba(139,92,246,0.3);">
+            ⚖️ Open Previous Year vs This Year Comparison Space
+          </button>
+        </div>
+
+        <!-- SEPARATE SPACE: YoY Comparison (Hidden by default, opens on click) -->
+        <div id="yoyComparisonSpace" class="section-card mt-3" style="display: none; background: linear-gradient(135deg, #f5f3ff, #ede9fe); border: 2px solid #a78bfa; animation: slideUp 0.3s ease;">
+          <div class="section-header" style="background: rgba(245, 243, 255, 0.9);">
+            <h2><span class="section-emoji">📊</span> Dedicated Comparison Space: Previous Year (2025) vs This Year (2026)</h2>
+            <button id="btnCloseYoYSpace" style="background:#ef4444; color:#fff; border:none; border-radius:50%; width:28px; height:28px; font-weight:700; cursor:pointer;" title="Close Space">✕</button>
+          </div>
+          <div class="section-body">
+            <div class="analytics-kpi-row" id="yoyKPIs" style="margin-bottom: 20px;"></div>
+            <div class="chart-card" style="box-shadow: none; background: #fff; padding: 20px; border-radius: 12px;">
+              <h3>📊 Profit Comparison — Previous Year (2025) vs This Year (2026)</h3>
+              <canvas id="profitYoYChart" style="max-height: 320px; width: 100%;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-select-bar">
+          <div class="filter-group">
+            <label>Select Product</label>
+            <select class="filter-select" id="salesProduct"
+              style="min-width: 280px; font-size: 1rem; padding: 12px 18px;"></select>
+          </div>
+        </div>
+
+        <div class="analytics-kpi-row" id="salesKPIs"></div>
+
+        
+
+        <div class="chart-grid mt-3">
+          <div class="chart-card">
+            <h3>📈 Monthly Units Sold</h3>
+            <canvas id="salesLineChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>💹 Profit Margin % (Monthly)</h3>
+            <canvas id="profitBarChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>💰 Revenue vs Cost</h3>
+            <canvas id="revCostChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>📦 Demand Forecast — Next Month</h3>
+            <canvas id="forecastChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    
+    // ========================================================
+    // DATA PARSING & PROCESSING
+    // ========================================================
+    function parseCSV(csv) {
+      if (!csv) return [];
+      const cleanCSV = csv.replace(/^\ufeff/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const lines = cleanCSV.trim().split('\n');
+      if (lines.length < 2) return [];
+
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+      const data = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        const vals = line.split(',');
+        const row = {};
+        headers.forEach((h, idx) => {
+          let val = (vals[idx] || '').trim().replace(/^["']|["']$/g, '');
+          if (['price_per_unit', 'min_order_qty', 'lead_time_days', 'vendor_rating',
+            'selling_price_mrp', 'past_units_sold', 'past_revenue', 'past_cost',
+            'past_profit', 'past_profit_percent', 'forecast_next_month_units',
+            'forecast_next_month_revenue', 'forecast_next_month_profit',
+            'forecast_next_month_profit_percent'].includes(h)) {
+            val = parseFloat(val) || 0;
+          }
+          row[h] = val;
+        });
+        data.push(row);
+      }
+      return data;
+    }
+
+    // Dynamic upload state — empty until user selects a CSV file
+    let allData = [];
+    let derived = null;
+
+    function processUploadedCSV(csvText, fileName = 'CSV') {
+      try {
+        const parsed = parseCSV(csvText);
+        if (!parsed || parsed.length === 0) {
+          alert('⚠️ Could not parse CSV file or file is empty. Please check the CSV file format.');
+          return;
+        }
+        allData = parsed;
+        derived = deriveData();
+        const badge = document.getElementById('dataBadge');
+        if (badge) badge.textContent = '● ' + allData.length + ' records loaded (' + fileName + ')';
+        initDashboard();
+        alert('✅ Dataset successfully loaded! ' + allData.length + ' records populated across all modules.');
+      } catch (err) {
+        console.error(err);
+        alert('❌ Error processing CSV file: ' + err.message);
+      }
+    }
+
+    
+
+    // Derived data structures
+    function deriveData() {
+      if (!allData || allData.length === 0) {
+        return {
+          products: [],
+          salesHistory: [],
+          uniqueProducts: [],
+          uniqueMaterials: [],
+          uniqueVendors: [],
+          uniqueLocations: [],
+          bestVendors: {},
+          monthOrder: ['Sep-25', 'Oct-25', 'Nov-25', 'Dec-25', 'Jan-26', 'Feb-26', 'Mar-26', 'Apr-26', 'May-26', 'Jun-26', 'Jul-26', 'Aug-26']
+        };
+      }
+      // Products
+      const productMap = {};
+      allData.forEach(r => {
+        if (!productMap[r.product_name]) {
+          productMap[r.product_name] = {
+            name: r.product_name,
+            category: r.category,
+            mrp: r.selling_price_mrp,
+            demand_trend: r.demand_trend,
+            forecast_units: r.forecast_next_month_units,
+            forecast_revenue: r.forecast_next_month_revenue,
+            forecast_profit: r.forecast_next_month_profit,
+            forecast_profit_pct: r.forecast_next_month_profit_percent
+          };
+        }
+      });
+      const products = Object.values(productMap);
+
+      // Sales history — deduplicated by (product, month)
+      const salesMap = {};
+      const monthOrder = ['Sep-25', 'Oct-25', 'Nov-25', 'Dec-25', 'Jan-26', 'Feb-26', 'Mar-26', 'Apr-26', 'May-26', 'Jun-26', 'Jul-26', 'Aug-26'];
+      allData.forEach(r => {
+        const key = r.product_name + '|' + r.past_sales_month;
+        if (!salesMap[key]) {
+          salesMap[key] = {
+            product: r.product_name,
+            month: r.past_sales_month,
+            units_sold: r.past_units_sold,
+            revenue: r.past_revenue,
+            cost: r.past_cost,
+            profit: r.past_profit,
+            profit_pct: r.past_profit_percent,
+            monthIdx: monthOrder.indexOf(r.past_sales_month)
+          };
+        }
+      });
+      const salesHistory = Object.values(salesMap).sort((a, b) => a.monthIdx - b.monthIdx);
+
+      // Unique filter values
+      const uniqueProducts = [...new Set(allData.map(r => r.product_name))].sort();
+      const uniqueMaterials = [...new Set(allData.map(r => r.material_name))].sort();
+      const uniqueVendors = [...new Set(allData.map(r => r.vendor_name))].sort();
+      const uniqueLocations = [...new Set(allData.map(r => r.vendor_location))].sort();
+
+      // Best vendor per material per product
+      const bestVendors = {};
+      allData.forEach(r => {
+        const key = r.product_name + '|' + r.material_name;
+        if (!bestVendors[key] || r.price_per_unit < bestVendors[key].price_per_unit) {
+          bestVendors[key] = r;
+        }
+      });
+
+      return { products, salesHistory, uniqueProducts, uniqueMaterials, uniqueVendors, uniqueLocations, bestVendors, monthOrder };
+    }
+
+    derived = deriveData();
+
+    // ========================================================
+    // UTILITY FUNCTIONS
+    // ========================================================
+    const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (n) => Number(n).toLocaleString('en-IN');
+    const fmtPct = (n) => Number(n).toFixed(1) + '%';
+
+    function starsHTML(rating) {
+      const full = Math.floor(rating);
+      const half = rating % 1 >= 0.5 ? 1 : 0;
+      const empty = 5 - full - half;
+      return '<span class="rating-stars">' +
+        '★'.repeat(full) + (half ? '⯨' : '') + '☆'.repeat(empty) +
+        '</span><span class="rating-num">(' + rating + ')</span>';
+    }
+
+    function getProductEmoji(name) {
+      if (name.includes('Interior')) return '🏠';
+      if (name.includes('Exterior')) return '🌦️';
+      if (name.includes('Wood')) return '🪵';
+      if (name.includes('Putty')) return '🧱';
+      return '🎨';
+    }
+
+    function getMaterialEmoji(name) {
+      if (name.includes('Binder') || name.includes('Resin')) return '🧪';
+      if (name.includes('Titanium') || name.includes('Pigment') || name.includes('Colorant')) return '🎨';
+      if (name.includes('Additive') || name.includes('Stabilizer') || name.includes('Filler')) return '⚗️';
+      if (name.includes('Container') || name.includes('Bag')) return '📦';
+      if (name.includes('Lid')) return '🔩';
+      if (name.includes('Label')) return '🏷️';
+      if (name.includes('Solvent')) return '💧';
+      if (name.includes('Cement')) return '🧱';
+      return '📋';
+    }
+
+    // ========================================================
+    // TAB MANAGEMENT
+    // ========================================================
+    let activePO = null;
+
+    const tabTitles = {
+      overview: { emoji: '📊', title: 'Product Overview & Decision Workflow' },
+      vendor: { emoji: '🔍', title: 'Vendor Search & Comparison' },
+      optimizer: { emoji: '💰', title: 'Cost Optimization Calculator' },
+      purchase: { emoji: '🛒', title: 'Purchase Order & Lead Time Lock' },
+      timeline: { emoji: '📅', title: 'Sourcing-to-Launch Timeline Planner' },
+      sales: { emoji: '📈', title: 'Sales History, Profit & Demand Analytics' }
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const targetTab = document.getElementById('tab-' + tabId);
+      const targetNav = document.getElementById('nav-' + tabId);
+      if (targetTab) targetTab.classList.add('active');
+      if (targetNav) targetNav.classList.add('active');
+      const info = tabTitles[tabId];
+      if (info) {
+        document.getElementById('topbarTitle').innerHTML = '<span class="tab-emoji">' + info.emoji + '</span> ' + info.title;
+      }
+
+      // Lazy render
+      if (tabId === 'vendor') renderVendorTable();
+      if (tabId === 'optimizer') renderOptimizer();
+      if (tabId === 'purchase') renderPurchaseTab();
+      if (tabId === 'sales') renderSalesAnalytics();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(item.dataset.tab);
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+      });
+    });
+
+    // Mobile menu
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    });
+    document.getElementById('sidebarOverlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('open');
+    });
+
+    // CSV upload
+    const uploadTrigger = document.getElementById('uploadTrigger');
+    const csvInput = document.getElementById('csvUpload');
+
+    if (uploadTrigger && csvInput) {
+      uploadTrigger.onclick = () => csvInput.click();
+      csvInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => processUploadedCSV(ev.target.result, file.name);
+        reader.readAsText(file);
+      };
+    }
+
+    // ========================================================
+    // MODULE A — PRODUCT OVERVIEW
+    // ========================================================
+    function renderOverview() {
+      if (!derived || !derived.products || derived.products.length === 0) {
+        document.getElementById('overviewKPIs').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Total Products</div>
+            <div class="kpi-value">0</div>
+            <div class="kpi-sub">Upload CSV dataset</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg. Margin</div>
+            <div class="kpi-value">0.0%</div>
+            <div class="kpi-sub">Upload CSV dataset</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Last Month Revenue</div>
+            <div class="kpi-value">₹0.00</div>
+            <div class="kpi-sub">Upload CSV dataset</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Top Seller</div>
+            <div class="kpi-value">0 units</div>
+            <div class="kpi-sub">Upload CSV dataset</div>
+          </div>
+        `;
+        document.getElementById('productGrid').innerHTML = `
+          <div class="section-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 2px dashed #6366f1; text-align: center; padding: 48px 24px; border-radius: 16px;">
+            <div style="font-size: 3rem; margin-bottom: 12px;">📂</div>
+            <h2 style="color: var(--primary-dark); font-size: 1.35rem; margin-bottom: 8px;">No Dataset Loaded</h2>
+            <p style="color: var(--text-secondary); max-width: 520px; margin: 0 auto 20px; font-size: 0.88rem; line-height: 1.6;">
+              Everything starts with your dataset. Please upload your CSV dataset to process vendor quotes, calculate cost optimizations, execute purchase orders, and view sales analytics.
+            </p>
+            <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap;">
+              <button class="generate-btn" onclick="document.getElementById('csvUpload').click()" style="padding: 13px 26px; font-size: 0.95rem;">
+                📂 Upload CSV Dataset
+              </button>
+              <button onclick="loadSampleDataset()" style="background: rgba(255, 255, 255, 0.8); color: var(--primary-dark); border: 1px solid #c7d2fe; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer;">
+                ⚡ Or Load Sample Dataset (100 records)
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const { products, salesHistory, bestVendors } = derived;
+
+      // Calculate optimized costs per product
+      const productCosts = {};
+      products.forEach(p => {
+        const materials = [...new Set(allData.filter(r => r.product_name === p.name).map(r => r.material_name))];
+        let optimizedCost = 0;
+        materials.forEach(m => {
+          const key = p.name + '|' + m;
+          if (bestVendors[key]) optimizedCost += bestVendors[key].price_per_unit;
+        });
+        productCosts[p.name] = { optimized: optimizedCost, materials: materials.length };
+      });
+
+      // KPI row
+      const totalProducts = products.length;
+      const avgMargin = products.reduce((sum, p) => {
+        const cost = productCosts[p.name].optimized;
+        return sum + ((p.mrp - cost) / p.mrp * 100);
+      }, 0) / products.length;
+
+      const lastMonthSales = salesHistory.filter(s => s.month === 'Aug-26');
+      const totalRevenue = lastMonthSales.reduce((s, r) => s + r.revenue, 0);
+      const bestProduct = lastMonthSales.sort((a, b) => b.units_sold - a.units_sold)[0];
+
+      document.getElementById('overviewKPIs').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total Products</div>
+          <div class="kpi-value">${totalProducts}</div>
+          <div class="kpi-sub">Active in portfolio</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg. Margin (Optimized)</div>
+          <div class="kpi-value">${fmtPct(avgMargin)}</div>
+          <div class="kpi-sub"><span class="trend-up">▲</span> After cost optimization</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last Month Revenue</div>
+          <div class="kpi-value">${fmt(totalRevenue)}</div>
+          <div class="kpi-sub">Aug 2026 combined</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Top Seller (Last Month)</div>
+          <div class="kpi-value">${bestProduct ? fmtInt(bestProduct.units_sold) + ' units' : 'N/A'}</div>
+          <div class="kpi-sub">${bestProduct ? bestProduct.product : ''}</div>
+        </div>
+      `;
+
+      // Product cards
+      let cardsHTML = '';
+      products.forEach(p => {
+        const cost = productCosts[p.name];
+        const margin = ((p.mrp - cost.optimized) / p.mrp * 100);
+        const lastMonth = salesHistory.find(s => s.product === p.name && s.month === 'Aug-26');
+        const trendClass = p.demand_trend === 'Stable' ? 'badge-stable' : 'badge-declining';
+
+        cardsHTML += `
+          <div class="product-card">
+            <div class="product-card-header">
+              <div class="product-icon">${getProductEmoji(p.name)}</div>
+              <span class="product-badge ${trendClass}">${p.demand_trend}</span>
+            </div>
+            <div class="product-card-body">
+              <h3>${p.name}</h3>
+              <p class="product-category">${p.category} • ${cost.materials} materials in BOM</p>
+              <div class="product-stats">
+                <div class="product-stat">
+                  <div class="stat-label">MRP</div>
+                  <div class="stat-value">${fmt(p.mrp)}</div>
+                </div>
+                <div class="product-stat">
+                  <div class="stat-label">Optimized Cost</div>
+                  <div class="stat-value text-success">${fmt(cost.optimized)}</div>
+                </div>
+                <div class="product-stat">
+                  <div class="stat-label">Margin</div>
+                  <div class="stat-value text-primary">${fmtPct(margin)}</div>
+                </div>
+                <div class="product-stat">
+                  <div class="stat-label">Forecast (Next Mo.)</div>
+                  <div class="stat-value">${fmtInt(p.forecast_units)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="product-card-footer">
+              <span class="last-sales">Last month: <strong>${lastMonth ? fmtInt(lastMonth.units_sold) : 'N/A'} units</strong></span>
+              <button class="view-details-btn" onclick="switchTab('optimizer'); document.getElementById('optimizerProduct').value='${p.name}'; renderOptimizer();">View BOM →</button>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('productGrid').innerHTML = cardsHTML;
+    }
+
+    // ========================================================
+    // MODULE B — VENDOR SEARCH & COMPARISON
+    // ========================================================
+    let vendorSortCol = null;
+    let vendorSortDir = 'asc';
+
+    function populateFilters() {
+      if (!derived || !derived.uniqueProducts) return;
+      const { uniqueProducts, uniqueMaterials, uniqueVendors, uniqueLocations } = derived;
+
+      const fill = (id, items) => {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">All</option>';
+        items.forEach(item => sel.innerHTML += `<option value="${item}">${item}</option>`);
+        sel.value = current;
+      };
+
+      fill('filterProduct', uniqueProducts);
+      fill('filterMaterial', uniqueMaterials);
+      fill('filterVendor', uniqueVendors);
+      fill('filterLocation', uniqueLocations);
+    }
+
+    // Set of user-checked vendor row record IDs (starts empty so no box is checked automatically)
+    let vendorTableCheckedIds = new Set();
+
+    function renderVendorTable() {
+      if (!allData || allData.length === 0) {
+        document.getElementById('vendorTableBody').innerHTML = '<tr><td colspan="13" style="text-align:center; padding:30px; color:var(--text-muted);">📂 Please upload a CSV dataset to view vendors.</td></tr>';
+        document.getElementById('vendorResultsCount').textContent = 'Showing 0 vendor quotes';
+        updateVendorCategorySummary();
+        return;
+      }
+
+      // Read filters
+      const filterProd = document.getElementById('filterProduct').value;
+      const filterMat = document.getElementById('filterMaterial').value;
+      const filterVen = document.getElementById('filterVendor').value;
+      const filterLoc = document.getElementById('filterLocation').value;
+      const searchInput = document.getElementById('vendorSearch');
+      const search = searchInput ? searchInput.value.toLowerCase() : '';
+
+      let filtered = allData.filter(r => {
+        if (filterProd && r.product_name !== filterProd) return false;
+        if (filterMat && r.material_name !== filterMat) return false;
+        if (filterVen && r.vendor_name !== filterVen) return false;
+        if (filterLoc && r.vendor_location !== filterLoc) return false;
+        return true;
+      });
+
+      // Sort
+      if (vendorSortCol) {
+        filtered.sort((a, b) => {
+          let va = a[vendorSortCol], vb = b[vendorSortCol];
+          if (typeof va === 'number') return vendorSortDir === 'asc' ? va - vb : vb - va;
+          va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+          return vendorSortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        });
+      }
+
+      // Mark best per product+material
+      const { bestVendors } = derived;
+
+      let html = '';
+      filtered.forEach(r => {
+        const key = r.product_name + '|' + r.material_name;
+        const isBest = bestVendors[key] && bestVendors[key].record_id === r.record_id;
+        const isChecked = vendorTableCheckedIds.has(r.record_id);
+        html += `
+          <tr class="${isBest ? 'best-row' : ''}">
+            <td style="text-align: center;">
+              <input type="checkbox" class="vendor-checkbox" data-id="${r.record_id}" data-price="${r.price_per_unit}" data-vendor="${r.vendor_name}" data-prod="${r.product_name}" ${isChecked ? 'checked' : ''}>
+            </td>
+            <td>${r.record_id}</td>
+            <td>${r.product_name}</td>
+            <td>${r.material_name}</td>
+            <td>${r.unit}</td>
+            <td>${r.vendor_name}</td>
+            <td>${r.vendor_location}</td>
+            <td class="price-highlight" style="color: ${isBest ? 'var(--success)' : 'var(--text-primary)'}">
+              ${fmt(r.price_per_unit)}
+            </td>
+            <td>${fmtInt(r.min_order_qty)}</td>
+            <td>${r.lead_time_days} days</td>
+            <td>${starsHTML(r.vendor_rating)}</td>
+            <td>${r.quote_date}</td>
+            <td>${isBest ? '<span class="best-badge">✓ Best Price</span>' : ''}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('vendorTableBody').innerHTML = html;
+      document.getElementById('vendorResultsCount').innerHTML = `Showing <strong>${filtered.length}</strong> of ${allData.length} vendor quotes`;
+
+      updateVendorCategorySummary(filtered);
+      bindVendorCheckboxEvents(filtered);
+
+      // Update sort indicators
+      document.querySelectorAll('#vendorTable thead th').forEach(th => {
+        th.classList.remove('sorted-asc', 'sorted-desc');
+        if (th.dataset.sort === vendorSortCol) {
+          th.classList.add(vendorSortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+        }
+      });
+    }
+
+    // Sort handler
+    
+    // Vendor selection & price category helpers
+    function updateVendorCategorySummary(currentFiltered = null) {
+      const checkedBoxes = document.querySelectorAll('.vendor-checkbox:checked');
+      const badge = document.getElementById('selectedVendorCountBadge');
+      if (badge) {
+        if (checkedBoxes.length === 0) {
+          badge.textContent = '0 Quotes Selected (Tick vendors below to compare)';
+          badge.style.background = '#64748b';
+        } else {
+          badge.textContent = `${checkedBoxes.length} Quotes Selected`;
+          badge.style.background = '#6366f1';
+        }
+      }
+
+      if (checkedBoxes.length === 0) {
+        document.getElementById('catBestPrice').textContent = '₹0.00';
+        document.getElementById('catAvgPrice').textContent = '₹0.00';
+        document.getElementById('catCostlyPrice').textContent = '₹0.00';
+        document.getElementById('catBestVendor').textContent = 'No vendors checked';
+        document.getElementById('catAvgVendor').textContent = 'Tick vendor checkboxes above to compare quotes';
+        document.getElementById('catCostlyVendor').textContent = 'No vendors checked';
+        return;
+      }
+
+      let minItem = null, maxItem = null, totalPrice = 0;
+      checkedBoxes.forEach(box => {
+        const price = parseFloat(box.dataset.price);
+        const vendor = box.dataset.vendor;
+        const prod = box.dataset.prod;
+        totalPrice += price;
+
+        if (!minItem || price < minItem.price) minItem = { price, vendor, prod };
+        if (!maxItem || price > maxItem.price) maxItem = { price, vendor, prod };
+      });
+
+      const avgPrice = totalPrice / checkedBoxes.length;
+
+      document.getElementById('catBestPrice').textContent = fmt(minItem.price);
+      document.getElementById('catBestVendor').textContent = `Best: ${minItem.vendor} (${minItem.prod})`;
+
+      document.getElementById('catAvgPrice').textContent = fmt(avgPrice);
+      document.getElementById('catAvgVendor').textContent = `Average of ${checkedBoxes.length} selected quotes`;
+
+      document.getElementById('catCostlyPrice').textContent = fmt(maxItem.price);
+      document.getElementById('catCostlyVendor').textContent = `Highest: ${maxItem.vendor} (${maxItem.prod})`;
+    }
+
+    function bindVendorCheckboxEvents(filtered = []) {
+      const selectAll = document.getElementById('selectAllVendors');
+      if (selectAll) {
+        selectAll.checked = filtered.length > 0 && filtered.every(r => vendorTableCheckedIds.has(r.record_id));
+        selectAll.onchange = (e) => {
+          if (e.target.checked) {
+            filtered.forEach(r => vendorTableCheckedIds.add(r.record_id));
+          } else {
+            filtered.forEach(r => vendorTableCheckedIds.delete(r.record_id));
+          }
+          document.querySelectorAll('.vendor-checkbox').forEach(cb => {
+            cb.checked = e.target.checked;
+          });
+          updateVendorCategorySummary();
+        };
+      }
+
+      document.querySelectorAll('.vendor-checkbox').forEach(cb => {
+        cb.onchange = () => {
+          const recId = cb.dataset.id;
+          if (cb.checked) {
+            vendorTableCheckedIds.add(recId);
+          } else {
+            vendorTableCheckedIds.delete(recId);
+          }
+          if (selectAll && filtered.length > 0) {
+            selectAll.checked = filtered.every(r => vendorTableCheckedIds.has(r.record_id));
+          }
+          updateVendorCategorySummary();
+        };
+      });
+
+      const btnFinalize = document.getElementById('btnFinalizeVendorSelection');
+      if (btnFinalize) {
+        btnFinalize.onclick = () => {
+          const selectedProd = document.getElementById('filterProduct').value || derived.uniqueProducts[0];
+          switchTab('optimizer');
+          const optSelect = document.getElementById('optimizerProduct');
+          if (optSelect) {
+            optSelect.value = selectedProd;
+            renderOptimizer();
+          }
+        };
+      }
+    }
+
+    document.querySelectorAll('#vendorTable thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.sort;
+        if (vendorSortCol === col) {
+          vendorSortDir = vendorSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          vendorSortCol = col;
+          vendorSortDir = 'asc';
+        }
+        renderVendorTable();
+      });
+    });
+
+    // Filter handlers
+    ['filterProduct', 'filterMaterial', 'filterVendor', 'filterLocation'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderVendorTable);
+    });
+
+    // ========================================================
+    // MODULE C — COST OPTIMIZATION CALCULATOR
+    // ========================================================
+    let costPieChartInstance = null;
+
+    function populateOptimizerDropdown() {
+      const sel = document.getElementById('optimizerProduct');
+      if (!sel) return;
+      const currentVal = sel.value;
+      sel.innerHTML = '<option value="">-- Select a Product to Optimize Cost --</option>';
+      if (!derived || !derived.uniqueProducts || derived.uniqueProducts.length === 0) {
+        return;
+      }
+      derived.uniqueProducts.forEach(p => {
+        sel.innerHTML += `<option value="${p}">${getProductEmoji(p)} ${p}</option>`;
+      });
+      if (currentVal && derived.uniqueProducts.includes(currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.value = "";
+      }
+      sel.onchange = renderOptimizer;
+    }
+
+    // Custom vendor selections map: { [product]: { [material]: record_id } }
+    let customSelectedVendors = {};
+    let activeVendorCriteria = {};
+
+    function getSelectedVendorRecord(product, material, productData) {
+      if (customSelectedVendors[product] && customSelectedVendors[product][material]) {
+        const recId = customSelectedVendors[product][material];
+        const found = productData.find(r => r.record_id === recId && r.material_name === material);
+        if (found) return found;
+      }
+      const matQuotes = productData.filter(r => r.material_name === material);
+      if (!matQuotes || matQuotes.length === 0) return null;
+      // Default to cheapest quote
+      const best = matQuotes.reduce((min, cur) => cur.price_per_unit < min.price_per_unit ? cur : min, matQuotes[0]);
+      if (!customSelectedVendors[product]) customSelectedVendors[product] = {};
+      customSelectedVendors[product][material] = best.record_id;
+      return best;
+    }
+
+    function selectVendorForMaterial(product, material, recordId) {
+      if (!customSelectedVendors[product]) customSelectedVendors[product] = {};
+      customSelectedVendors[product][material] = recordId;
+      activeVendorCriteria[product] = 'custom';
+      renderOptimizer();
+      if (document.getElementById('purchaseTabProductSelect')) {
+        renderPurchaseTab();
+      }
+    }
+
+    function setAllVendorsCriteria(criteria) {
+      const sel = document.getElementById('optimizerProduct');
+      if (!sel || !sel.value) return;
+      const product = sel.value;
+      const productData = allData.filter(r => r.product_name === product);
+      const materials = [...new Set(productData.map(r => r.material_name))];
+      if (!customSelectedVendors[product]) customSelectedVendors[product] = {};
+      activeVendorCriteria[product] = criteria;
+
+      materials.forEach(mat => {
+        const matQuotes = productData.filter(r => r.material_name === mat);
+        if (matQuotes.length === 0) return;
+        let chosen = matQuotes[0];
+        if (criteria === 'cheapest') {
+          chosen = matQuotes.reduce((best, cur) => cur.price_per_unit < best.price_per_unit ? cur : best, matQuotes[0]);
+        } else if (criteria === 'highest_rating') {
+          chosen = matQuotes.reduce((best, cur) => (cur.vendor_rating > best.vendor_rating || (cur.vendor_rating === best.vendor_rating && cur.price_per_unit < best.price_per_unit)) ? cur : best, matQuotes[0]);
+        } else if (criteria === 'fastest_lead') {
+          chosen = matQuotes.reduce((best, cur) => (cur.lead_time_days < best.lead_time_days || (cur.lead_time_days === best.lead_time_days && cur.price_per_unit < best.price_per_unit)) ? cur : best, matQuotes[0]);
+        }
+        customSelectedVendors[product][mat] = chosen.record_id;
+      });
+
+      renderOptimizer();
+      if (document.getElementById('purchaseTabProductSelect')) {
+        renderPurchaseTab();
+      }
+    }
+
+    function renderOptimizer() {
+      const sel = document.getElementById('optimizerProduct');
+      const product = sel ? sel.value : '';
+
+      const purchaseCard = document.getElementById('purchaseBoxCard');
+
+      if (!allData || allData.length === 0) {
+        document.getElementById('costSummaryCards').innerHTML = `
+          <div class="cost-summary-card optimized"><div class="cost-label">Selected BOM Cost</div><div class="cost-value">₹0.00</div></div>
+          <div class="cost-summary-card average"><div class="cost-label">Average Cost</div><div class="cost-value">₹0.00</div></div>
+          <div class="cost-summary-card savings"><div class="cost-label">Savings</div><div class="cost-value">₹0.00</div></div>
+        `;
+        document.getElementById('bomBreakdown').innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">📂 Please upload a CSV dataset to view BOM breakdown.</div>`;
+        document.getElementById('optimizerDetailBody').innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);">📂 Please upload a CSV dataset to compare vendors.</td></tr>`;
+        if (purchaseCard) purchaseCard.style.display = 'none';
+        return;
+      }
+
+      if (!product) {
+        document.getElementById('costSummaryCards').innerHTML = `
+          <div class="cost-summary-card optimized"><div class="cost-label">Selected BOM Cost</div><div class="cost-value">₹0.00</div><div style="font-size:0.75rem; margin-top:4px;">Select product above</div></div>
+          <div class="cost-summary-card average"><div class="cost-label">Average Cost</div><div class="cost-value">₹0.00</div><div style="font-size:0.75rem; margin-top:4px;">Select product above</div></div>
+          <div class="cost-summary-card savings"><div class="cost-label">Savings</div><div class="cost-value">₹0.00</div><div style="font-size:0.75rem; margin-top:4px;">Select product above</div></div>
+        `;
+        document.getElementById('bomBreakdown').innerHTML = `
+          <div style="text-align:center; padding: 48px 20px; color: var(--text-secondary); background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px;">
+            <div style="font-size:2.8rem; margin-bottom:10px;">🎯</div>
+            <h3 style="color:var(--text-primary); margin-bottom:6px; font-size: 1.25rem;">Select a Product to Calculate Cost Optimization</h3>
+            <p style="font-size:0.88rem; max-width: 480px; margin: 0 auto;">Choose a paint product from the dropdown above to view its Bill of Materials breakdown, choose your preferred vendors per material, and place your purchase order.</p>
+          </div>
+        `;
+        document.getElementById('optimizerDetailBody').innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);">Please select a product above to compare supplier quotes.</td></tr>`;
+        if (purchaseCard) purchaseCard.style.display = 'none';
+        return;
+      }
+
+      if (purchaseCard) purchaseCard.style.display = 'block';
+
+      const productData = allData.filter(r => r.product_name === product);
+      const materials = [...new Set(productData.map(r => r.material_name))];
+      const mrp = productData[0].selling_price_mrp;
+
+      // Update preset buttons state
+      const currentCriteria = activeVendorCriteria[product] || 'cheapest';
+      const presetBtns = document.querySelectorAll('#vendorPresetButtons .vendor-preset-btn');
+      presetBtns.forEach(btn => {
+        const text = btn.textContent.toLowerCase();
+        if (currentCriteria === 'cheapest' && text.includes('lowest')) btn.classList.add('active');
+        else if (currentCriteria === 'highest_rating' && text.includes('highest')) btn.classList.add('active');
+        else if (currentCriteria === 'fastest_lead' && text.includes('fastest')) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      // Calculate cost with chosen vendors
+      let selectedCost = 0;
+      let avgCost = 0;
+      let minPossibleCost = 0;
+      const bomItems = [];
+
+      materials.forEach(mat => {
+        const matQuotes = productData.filter(r => r.material_name === mat);
+        const prices = matQuotes.map(r => r.price_per_unit);
+        const minPrice = Math.min(...prices);
+        const avgPrice = prices.reduce((s, p) => s + p, 0) / prices.length;
+        const chosen = getSelectedVendorRecord(product, mat, productData);
+        const selPrice = chosen ? chosen.price_per_unit : minPrice;
+
+        selectedCost += selPrice;
+        avgCost += avgPrice;
+        minPossibleCost += minPrice;
+
+        bomItems.push({
+          material: mat,
+          selectedPrice: selPrice,
+          minPrice,
+          avgPrice,
+          vendorName: chosen ? chosen.vendor_name : 'N/A',
+          vendorLocation: chosen ? chosen.vendor_location : 'N/A',
+          unit: chosen ? chosen.unit : '',
+          leadTime: chosen ? chosen.lead_time_days : 0,
+          rating: chosen ? chosen.vendor_rating : 0,
+          quotes: matQuotes.length,
+          isLowest: selPrice === minPrice,
+          recordId: chosen ? chosen.record_id : null
+        });
+      });
+
+      const savings = avgCost - selectedCost;
+      const marginPct = ((mrp - selectedCost) / mrp * 100);
+
+      // Cost summary cards
+      document.getElementById('costSummaryCards').innerHTML = `
+        <div class="cost-summary-card optimized">
+          <div class="cost-label">✅ Selected Unit Cost (${currentCriteria === 'cheapest' ? 'Optimized Lowest' : 'Custom Vendors'})</div>
+          <div class="cost-value">${fmt(selectedCost)}</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#065f46;">Margin: ${fmtPct(marginPct)} on MRP ${fmt(mrp)}</div>
+        </div>
+        <div class="cost-summary-card average">
+          <div class="cost-label">📊 Average Market Cost</div>
+          <div class="cost-value">${fmt(avgCost)}</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#92400e;">If you picked vendors randomly</div>
+        </div>
+        <div class="cost-summary-card savings">
+          <div class="cost-label">💎 You Save vs Average</div>
+          <div class="cost-value">${fmt(savings)}</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#5b21b6;">${fmtPct(savings / avgCost * 100)} reduction per unit</div>
+        </div>
+      `;
+
+      // BOM breakdown
+      let bomHTML = '';
+      bomItems.forEach(item => {
+        bomHTML += `
+          <div class="bom-material-row">
+            <div class="bom-material-info">
+              <div class="bom-material-icon">${getMaterialEmoji(item.material)}</div>
+              <div>
+                <div class="bom-material-name">${item.material} <span style="color:var(--text-muted); font-weight:400; font-size:0.78rem;">(${item.unit})</span></div>
+                <div class="bom-vendor-name">✓ Selected: <strong>${item.vendorName}</strong> (${item.vendorLocation}) • ${item.leadTime}d lead time • ${starsHTML(item.rating)}</div>
+              </div>
+            </div>
+            <div class="bom-price">
+              ${fmt(item.selectedPrice)}
+              ${item.isLowest ? '<div style="font-size:0.68rem; color:#059669; font-weight:600;">(Lowest quote)</div>' : '<div style="font-size:0.68rem; color:#d97706;">(Custom vendor)</div>'}
+            </div>
+          </div>
+        `;
+      });
+      bomHTML += `
+        <div class="bom-material-row" style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #a7f3d0; margin-top: 12px;">
+          <div class="bom-material-info">
+            <div class="bom-material-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">Σ</div>
+            <div>
+              <div class="bom-material-name" style="font-size: 1rem;">Total Selected BOM Cost per Unit</div>
+              <div class="bom-vendor-name">Sum of selected vendor per material × 1 unit each</div>
+            </div>
+          </div>
+          <div class="bom-price" style="font-size: 1.3rem;">${fmt(selectedCost)}</div>
+        </div>
+      `;
+      document.getElementById('bomBreakdown').innerHTML = bomHTML;
+
+      // Pie chart
+      const colors = ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#f43f5e', '#ec4899', '#14b8a6'];
+      if (costPieChartInstance) costPieChartInstance.destroy();
+      costPieChartInstance = new Chart(document.getElementById('costPieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: bomItems.map(i => i.material),
+          datasets: [{
+            data: bomItems.map(i => i.selectedPrice),
+            backgroundColor: colors.slice(0, bomItems.length),
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom', labels: { padding: 16, font: { family: 'Inter', size: 12 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.label + ': ' + fmt(ctx.parsed) + ' (' + fmtPct(ctx.parsed / selectedCost * 100) + ')'
+              }
+            }
+          }
+        }
+      });
+
+      // Detail table with custom selection
+      let detailHTML = '';
+      materials.forEach(mat => {
+        const matQuotes = productData.filter(r => r.material_name === mat).sort((a, b) => a.price_per_unit - b.price_per_unit);
+        const minPrice = matQuotes.length > 0 ? matQuotes[0].price_per_unit : 0;
+        const selected = getSelectedVendorRecord(product, mat, productData);
+        const selectedRecId = selected ? selected.record_id : null;
+
+        matQuotes.forEach(r => {
+          const isSelected = selectedRecId === r.record_id;
+          const isLowest = r.price_per_unit === minPrice;
+          detailHTML += `
+            <tr class="${isSelected ? 'selected-vendor-row best-row' : ''}" style="cursor: pointer;" data-material="${mat}" data-record-id="${r.record_id}">
+              <td style="text-align: center;">
+                <input type="radio" name="vendor_opt_${encodeURIComponent(mat)}" ${isSelected ? 'checked' : ''} style="accent-color: #10b981; width: 17px; height: 17px; cursor: pointer;">
+              </td>
+              <td><strong>${r.material_name}</strong></td>
+              <td>${r.vendor_name}</td>
+              <td>${r.vendor_location}</td>
+              <td class="price-highlight" style="color: ${isSelected ? '#059669' : (isLowest ? '#2563eb' : 'var(--text-primary)')}; font-weight:700;">${fmt(r.price_per_unit)}</td>
+              <td>${r.lead_time_days} days</td>
+              <td>${starsHTML(r.vendor_rating)}</td>
+              <td>
+                ${isSelected ? '<span class="best-badge" style="background:#d1fae5; color:#065f46;">✓ Selected</span>' : `<button type="button" class="vendor-preset-btn" style="padding:2px 10px; font-size:0.72rem;">Select</button>`}
+                ${isLowest ? '<span class="best-badge" style="background:#eff6ff; color:#1d4ed8; margin-left:4px; font-size:0.68rem;">⭐ Lowest</span>' : ''}
+              </td>
+            </tr>
+          `;
+        });
+      });
+      const tableBody = document.getElementById('optimizerDetailBody');
+      tableBody.innerHTML = detailHTML;
+
+      // Add click handler for table rows
+      tableBody.onclick = (e) => {
+        const row = e.target.closest('tr[data-record-id]');
+        if (!row) return;
+        const mat = row.dataset.material;
+        const recId = row.dataset.recordId;
+        if (product && mat && recId) {
+          selectVendorForMaterial(product, mat, recId);
+        }
+      };
+
+      const prodNameSpan = document.getElementById('purchaseBoxProdName');
+      if (prodNameSpan) prodNameSpan.textContent = product;
+      const btnExec = document.getElementById('btnExecutePurchase');
+      if (btnExec) {
+        btnExec.onclick = () => {
+          const qty = parseInt(document.getElementById('purchaseBatchQty').value || 1000);
+          executePurchaseOrder(product, qty);
+        };
+      }
+    }
+
+    // ========================================================
+    // MODULE C2 — PURCHASE ORDER & ACCURATE TIMELINE LINKING
+    // ========================================================
+    function populatePurchaseTabDropdown() {
+      const sel = document.getElementById('purchaseTabProductSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      if (!derived || !derived.uniqueProducts || derived.uniqueProducts.length === 0) {
+        sel.innerHTML = '<option value="">No dataset loaded (0 products)</option>';
+        return;
+      }
+      derived.uniqueProducts.forEach(p => {
+        sel.innerHTML += `<option value="${p}">${getProductEmoji(p)} ${p}</option>`;
+      });
+      sel.onchange = renderPurchaseTab;
+      const inputBatch = document.getElementById('purchaseTabBatchInput');
+      if (inputBatch) inputBatch.oninput = renderPurchaseTab;
+      const btnConfirm = document.getElementById('btnConfirmTabPurchase');
+      if (btnConfirm) {
+        btnConfirm.onclick = () => {
+          const prod = sel.value;
+          const qty = parseInt(inputBatch.value || 1000);
+          executePurchaseOrder(prod, qty);
+        };
+      }
+    }
+
+    function renderPurchaseTab() {
+      const sel = document.getElementById('purchaseTabProductSelect');
+      if (!sel || !sel.value) return;
+      const product = sel.value;
+      const batchQty = parseInt(document.getElementById('purchaseTabBatchInput').value || 1000);
+
+      const productData = allData.filter(r => r.product_name === product);
+      const materials = [...new Set(productData.map(r => r.material_name))];
+      const mrp = productData[0].selling_price_mrp;
+
+      let selectedUnitCost = 0, avgUnitCost = 0, maxLeadTime = 0;
+      const bomItems = [];
+
+      materials.forEach(mat => {
+        const matQuotes = productData.filter(r => r.material_name === mat);
+        const prices = matQuotes.map(r => r.price_per_unit);
+        const avgPrice = prices.reduce((s, p) => s + p, 0) / prices.length;
+        const chosen = getSelectedVendorRecord(product, mat, productData);
+        const chosenPrice = chosen ? chosen.price_per_unit : Math.min(...prices);
+
+        selectedUnitCost += chosenPrice;
+        avgUnitCost += avgPrice;
+        if (chosen && chosen.lead_time_days > maxLeadTime) maxLeadTime = chosen.lead_time_days;
+
+        if (chosen) {
+          bomItems.push({
+            material: mat,
+            selectedPrice: chosenPrice,
+            vendorName: chosen.vendor_name,
+            vendorLocation: chosen.vendor_location,
+            unit: chosen.unit,
+            leadTime: chosen.lead_time_days,
+            rating: chosen.vendor_rating
+          });
+        }
+      });
+
+      const totalBatchCost = selectedUnitCost * batchQty;
+      const totalAvgBatchCost = avgUnitCost * batchQty;
+      const savings = totalAvgBatchCost - totalBatchCost;
+
+      document.getElementById('purchaseTabSummaryCards').innerHTML = `
+        <div class="cost-summary-card optimized">
+          <div class="cost-label">✅ Selected Unit Cost</div>
+          <div class="cost-value">${fmt(selectedUnitCost)}</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#065f46;">Total Batch (${fmtInt(batchQty)} units): <strong>${fmt(totalBatchCost)}</strong></div>
+        </div>
+        <div class="cost-summary-card savings">
+          <div class="cost-label">💎 Total Batch Savings</div>
+          <div class="cost-value">${fmt(savings)}</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#5b21b6;">Saved vs Average Market Price</div>
+        </div>
+        <div class="cost-summary-card average">
+          <div class="cost-label">⏱️ Max Vendor Lead Time</div>
+          <div class="cost-value" style="color:#b45309;">${maxLeadTime} Days</div>
+          <div style="font-size:0.75rem; margin-top:6px; color:#92400e;">Critical path locked for Timeline</div>
+        </div>
+      `;
+
+      let bomHTML = '';
+      bomItems.forEach(item => {
+        bomHTML += `
+          <div class="bom-material-row">
+            <div class="bom-material-info">
+              <div class="bom-material-icon">${getMaterialEmoji(item.material)}</div>
+              <div>
+                <div class="bom-material-name">${item.material} (${item.unit})</div>
+                <div class="bom-vendor-name">✓ Selected Vendor: <strong>${item.vendorName}</strong> (${item.vendorLocation}) • ${item.leadTime} days lead time • ${starsHTML(item.rating)}</div>
+              </div>
+            </div>
+            <div class="bom-price">${fmt(item.selectedPrice * batchQty)} <span style="font-size:0.75rem; color:var(--text-muted);">(${fmt(item.selectedPrice)}/unit)</span></div>
+          </div>
+        `;
+      });
+      document.getElementById('purchaseTabBOM').innerHTML = bomHTML;
+    }
+
+    function executePurchaseOrder(product, batchQty) {
+      const productData = allData.filter(r => r.product_name === product);
+      const materials = [...new Set(productData.map(r => r.material_name))];
+
+      let selectedUnitCost = 0, maxLeadTime = 0;
+      const vendorSummary = [];
+
+      materials.forEach(mat => {
+        const chosen = getSelectedVendorRecord(product, mat, productData);
+        if (chosen) {
+          selectedUnitCost += chosen.price_per_unit;
+          if (chosen.lead_time_days > maxLeadTime) maxLeadTime = chosen.lead_time_days;
+          vendorSummary.push({ material: mat, vendor: chosen.vendor_name, leadTime: chosen.lead_time_days, price: chosen.price_per_unit });
+        }
+      });
+
+      const totalCost = selectedUnitCost * batchQty;
+      const poNumber = 'PO-2026-' + Math.floor(1000 + Math.random() * 9000);
+
+      activePO = {
+        poNumber,
+        product,
+        batchQty,
+        unitCost: selectedUnitCost,
+        totalCost,
+        maxLeadTime,
+        vendors: vendorSummary,
+        timestamp: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+      };
+
+      const noticeHTML = `
+        <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px; padding: 16px 20px; animation: slideUp 0.3s ease;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h4 style="color: #065f46; font-size: 1rem; margin-bottom: 4px;">✅ Purchase Order ${poNumber} Confirmed & Locked!</h4>
+              <p style="color: #047857; font-size: 0.85rem;">
+                Batch: <strong>${fmtInt(batchQty)} units</strong> of <strong>${product}</strong> | Total Cost: <strong>${fmt(totalCost)}</strong>.
+                Max Vendor Lead Time locked at <strong>${maxLeadTime} Days</strong>.
+              </p>
+            </div>
+            <button onclick="switchTab('timeline')" style="background: #10b981; color: #fff; border:none; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; cursor:pointer;">
+              🚀 View Accurate Timeline →
+            </button>
+          </div>
+        </div>
+      `;
+
+      const optimizerNotice = document.getElementById('purchaseResultNotice');
+      if (optimizerNotice) { optimizerNotice.innerHTML = noticeHTML; optimizerNotice.style.display = 'block'; }
+      const tabNotice = document.getElementById('purchaseTabNotice');
+      if (tabNotice) { tabNotice.innerHTML = noticeHTML; tabNotice.style.display = 'block'; }
+
+      // Auto update timeline schedule and switch to timeline tab
+      renderTimelineSchedule(activePO);
+      setTimeout(() => switchTab('timeline'), 600);
+    }
+
+    // ========================================================
+    // MODULE D — TIMELINE PLANNER
+    // ========================================================
+    const PHASES = [
+      { name: 'Vendor Sourcing & Quote Collection', pct: 0.20, icon: '🔍' },
+      { name: 'Sample Approval & Vendor Lock-in', pct: 0.15, icon: '✅' },
+      { name: 'Receiving Raw Materials', pct: 0.15, icon: '📦' },
+      { name: 'Production Run', pct: 0.30, icon: '🏭' },
+      { name: 'Quality Check & Packaging', pct: 0.10, icon: '🔬' },
+      { name: 'Shipping & Market Launch', pct: 0.10, icon: '🚀' }
+    ];
+
+    function formatDate(d) {
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderTimelineSchedule(poOverride = null) {
+      const startVal = document.getElementById('timelineStart').value;
+      const endVal = document.getElementById('timelineEnd').value;
+
+      if (!startVal || !endVal) return;
+      const start = new Date(startVal);
+      const end = new Date(endVal);
+      if (end <= start) return;
+
+      const totalDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      const effectivePO = poOverride || activePO;
+
+      let ganttHTML = '';
+      if (effectivePO) {
+        ganttHTML += `
+          <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 2px solid #34d399; border-radius: 14px; padding: 18px 22px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-weight: 800; color: #065f46; font-size: 1.05rem;">⚡ Accurate Planning Linked to Purchase Order ${effectivePO.poNumber}</div>
+              <div style="color: #047857; font-size: 0.85rem; margin-top: 4px;">
+                Product: <strong>${effectivePO.product}</strong> • Batch: <strong>${fmtInt(effectivePO.batchQty)} units</strong> • Locked Supplier Lead Time: <strong style="text-decoration: underline;">${effectivePO.maxLeadTime} Days</strong>
+              </div>
+            </div>
+            <span style="background: #10b981; color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">✓ Vendor Lead Time Applied</span>
+          </div>
+        `;
+      }
+
+      ganttHTML += '<div class="gantt-container">';
+      let currentDate = new Date(start);
+
+      PHASES.forEach((phase, idx) => {
+        const phaseDays = Math.max(1, Math.round(totalDays * phase.pct));
+        const phaseStart = new Date(currentDate);
+        const phaseEnd = new Date(currentDate);
+        phaseEnd.setDate(phaseEnd.getDate() + phaseDays);
+
+        const barWidth = Math.max(8, phase.pct * 100);
+
+        ganttHTML += `
+          <div class="gantt-phase">
+            <div class="gantt-phase-label">
+              <div class="phase-name">${phase.icon} ${phase.name}</div>
+              <div class="phase-dates">${formatDate(phaseStart)} → ${formatDate(phaseEnd)}</div>
+            </div>
+            <div class="gantt-phase-bar-wrap">
+              <div class="gantt-phase-bar phase-color-${idx}" style="width: ${barWidth}%;">
+                ${phaseDays} days (${Math.round(phase.pct * 100)}%)
+              </div>
+            </div>
+          </div>
+        `;
+
+        currentDate = new Date(phaseEnd);
+      });
+
+      ganttHTML += '</div>';
+
+      // Summary stats
+      ganttHTML += `
+        <div class="timeline-summary">
+          <div class="timeline-stat">
+            <div class="ts-label">Total Duration</div>
+            <div class="ts-value">${totalDays} days</div>
+          </div>
+          <div class="timeline-stat">
+            <div class="ts-label">Supplier Lead Time</div>
+            <div class="ts-value" style="color:var(--primary);">${effectivePO ? effectivePO.maxLeadTime + ' days' : 'Calculated'}</div>
+          </div>
+          <div class="timeline-stat">
+            <div class="ts-label">Sourcing Start</div>
+            <div class="ts-value">${formatDate(start)}</div>
+          </div>
+          <div class="timeline-stat">
+            <div class="ts-label">Production Start</div>
+            <div class="ts-value">${formatDate(new Date(start.getTime() + totalDays * 0.35 * 86400000))}</div>
+          </div>
+          <div class="timeline-stat">
+            <div class="ts-label">Market Launch</div>
+            <div class="ts-value">${formatDate(end)}</div>
+          </div>
+        </div>
+      `;
+
+      // Explanation
+      ganttHTML += `
+        <div class="explain-panel mt-3">
+          <h4>📖 Accurate Timeline Breakdown</h4>
+          <p>The window of <strong>${totalDays} days</strong> (${formatDate(start)} to ${formatDate(end)}) is calculated using the locked supplier lead times from your purchase order. Change dates or confirm another purchase order to recalculate instantly.</p>
+        </div>
+      `;
+
+      document.getElementById('timelineOutput').innerHTML = ganttHTML;
+    }
+
+    document.getElementById('generateTimeline').addEventListener('click', () => {
+      const startVal = document.getElementById('timelineStart').value;
+      const endVal = document.getElementById('timelineEnd').value;
+      if (!startVal || !endVal) { alert('Please select both Start Date and End Date.'); return; }
+      if (new Date(endVal) <= new Date(startVal)) { alert('End Date must be after Start Date.'); return; }
+      renderTimelineSchedule();
+    });
+
+    // Set default dates
+    const today = new Date();
+    const threeMonthsLater = new Date(today);
+    threeMonthsLater.setMonth(threeMonthsLater.getMonth() + 3);
+    document.getElementById('timelineStart').value = today.toISOString().split('T')[0];
+    document.getElementById('timelineEnd').value = threeMonthsLater.toISOString().split('T')[0];
+
+    // ========================================================
+    // MODULE E — SALES & PROFIT ANALYTICS
+    // ========================================================
+    let salesCharts = {};
+
+    function populateSalesDropdown() {
+      const sel = document.getElementById('salesProduct');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">📊 All Products</option>';
+      if (!derived || !derived.uniqueProducts) return;
+      derived.uniqueProducts.forEach(p => {
+        sel.innerHTML += `<option value="${p}">${getProductEmoji(p)} ${p}</option>`;
+      });
+      sel.addEventListener('change', renderSalesAnalytics);
+    }
+
+        function renderSalesAnalytics() {
+      const product = document.getElementById('salesProduct').value;
+      const { salesHistory, monthOrder, products } = derived;
+
+      if (!salesHistory || salesHistory.length === 0) return;
+
+      // Filter sales data dynamically for selected product (or all products if empty)
+      const filteredProducts = product ? [product] : derived.uniqueProducts;
+
+      // KPIs
+      let totalUnits = 0, totalRevenue = 0, totalProfit = 0, peakMonth = '', peakUnits = 0;
+      const relevantSales = salesHistory.filter(s => filteredProducts.includes(s.product));
+      relevantSales.forEach(s => {
+        totalUnits += s.units_sold;
+        totalRevenue += s.revenue;
+        totalProfit += s.profit;
+        if (s.units_sold > peakUnits) { peakUnits = s.units_sold; peakMonth = s.month + ' (' + s.product + ')'; }
+      });
+      const avgProfitPct = relevantSales.length > 0
+        ? relevantSales.reduce((s, r) => s + r.profit_pct, 0) / relevantSales.length
+        : 0;
+
+      document.getElementById('salesKPIs').innerHTML = `
+        <div class="analytics-kpi">
+          <div class="ak-label">Total Units (${product ? product : 'All Products'})</div>
+          <div class="ak-value">${fmtInt(totalUnits)}</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="ak-label">Total Revenue</div>
+          <div class="ak-value">${fmt(totalRevenue)}</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="ak-label">Total Profit</div>
+          <div class="ak-value">${fmt(totalProfit)}</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="ak-label">Avg Profit Margin</div>
+          <div class="ak-value">${fmtPct(avgProfitPct)}</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="ak-label">Peak Month</div>
+          <div class="ak-value" style="font-size:1rem;">${peakMonth || 'N/A'}</div>
+        </div>
+      `;
+
+      // PREVIOUS YEAR (2025) VS THIS YEAR (2026) PROFIT COMPARISON
+      const sales2025 = salesHistory.filter(s => ['Sep-25', 'Oct-25', 'Nov-25', 'Dec-25'].includes(s.month) && filteredProducts.includes(s.product));
+      const sales2026 = salesHistory.filter(s => ['Jan-26', 'Feb-26', 'Mar-26', 'Apr-26', 'May-26', 'Jun-26', 'Jul-26', 'Aug-26'].includes(s.month) && filteredProducts.includes(s.product));
+
+      const profit2025 = sales2025.reduce((sum, s) => sum + s.profit, 0);
+      const profit2026 = sales2026.reduce((sum, s) => sum + s.profit, 0);
+      const avgProfit2025 = sales2025.length > 0 ? profit2025 / 4 : 0;
+      const avgProfit2026 = sales2026.length > 0 ? profit2026 / 8 : 0;
+      const yoyGrowthPct = profit2025 > 0 ? ((profit2026 - profit2025) / profit2025 * 100) : 0;
+
+      const yoyContainer = document.getElementById('yoyKPIs');
+      if (yoyContainer) {
+        yoyContainer.innerHTML = `
+          <div class="analytics-kpi" style="border-top: 3px solid #8b5cf6;">
+            <div class="ak-label">Previous Year (2025) Profit</div>
+            <div class="ak-value" style="color: #6d28d9;">${fmt(profit2025)}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">4 Months (Sep - Dec 2025)</div>
+          </div>
+          <div class="analytics-kpi" style="border-top: 3px solid #10b981;">
+            <div class="ak-label">This Year (2026) Profit</div>
+            <div class="ak-value" style="color: #047857;">${fmt(profit2026)}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">8 Months (Jan - Aug 2026)</div>
+          </div>
+          <div class="analytics-kpi" style="border-top: 3px solid #06b6d4;">
+            <div class="ak-label">YoY Profit Growth</div>
+            <div class="ak-value" style="color: #0891b2;">+${fmtPct(yoyGrowthPct)} 📈</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Total Cumulative Increase</div>
+          </div>
+          <div class="analytics-kpi" style="border-top: 3px solid #f59e0b;">
+            <div class="ak-label">Avg Monthly Profit</div>
+            <div class="ak-value" style="font-size:1.1rem; color: #b45309;">${fmt(avgProfit2025)} → ${fmt(avgProfit2026)}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">2025 Avg vs 2026 Avg</div>
+          </div>
+        `;
+      }
+
+      // Destroy ALL old sales charts FIRST
+      Object.values(salesCharts).forEach(c => c && c.destroy());
+      salesCharts = {};
+
+      // DEFINE CHART OPTIONS AND STYLES FIRST
+      const chartColors = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e'];
+      const chartBgColors = ['rgba(99,102,241,0.1)', 'rgba(16,185,129,0.1)', 'rgba(245,158,11,0.1)', 'rgba(244,63,94,0.1)'];
+
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { font: { family: 'Inter', size: 12 }, padding: 16 } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+          y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { family: 'Inter', size: 11 } } }
+        }
+      };
+
+      // Render YoY Profit Comparison Chart
+      const months2025 = ['Sep-25', 'Oct-25', 'Nov-25', 'Dec-25'];
+      const months2026 = ['Jan-26', 'Feb-26', 'Mar-26', 'Apr-26', 'May-26', 'Jun-26', 'Jul-26', 'Aug-26'];
+      const getMonthlyProfit = (monthStr) => {
+        return salesHistory.filter(s => s.month === monthStr && filteredProducts.includes(s.product)).reduce((sum, s) => sum + s.profit, 0);
+      };
+
+      const yoyCanvas = document.getElementById('profitYoYChart');
+      if (yoyCanvas) {
+        salesCharts.yoy = new Chart(yoyCanvas, {
+          type: 'bar',
+          data: {
+            labels: monthOrder,
+            datasets: [
+              {
+                label: 'Previous Year (2025 Profit)',
+                data: monthOrder.map(m => months2025.includes(m) ? getMonthlyProfit(m) : null),
+                backgroundColor: 'rgba(139, 92, 246, 0.85)',
+                borderColor: '#7c3aed',
+                borderWidth: 1.5,
+                borderRadius: 6
+              },
+              {
+                label: 'This Year (2026 Profit)',
+                data: monthOrder.map(m => months2026.includes(m) ? getMonthlyProfit(m) : null),
+                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                borderColor: '#059669',
+                borderWidth: 1.5,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            ...chartOptions,
+            plugins: {
+              ...chartOptions.plugins,
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ctx.dataset.label + ': ' + fmt(ctx.parsed.y)
+                }
+              }
+            },
+            scales: {
+              ...chartOptions.scales,
+              y: { ...chartOptions.scales.y, ticks: { callback: v => '₹' + (v / 1000).toFixed(0) + 'K', font: { family: 'Inter', size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // 1. Sales Line Chart
+      const salesDatasets = filteredProducts.map((p, idx) => {
+        const pSales = salesHistory.filter(s => s.product === p).sort((a, b) => a.monthIdx - b.monthIdx);
+        return {
+          label: p,
+          data: pSales.map(s => s.units_sold),
+          borderColor: chartColors[idx % chartColors.length],
+          backgroundColor: chartBgColors[idx % chartBgColors.length],
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: filteredProducts.length === 1,
+          pointRadius: 4,
+          pointHoverRadius: 7
+        };
+      });
+
+      if (product) {
+        const pInfo = products.find(pr => pr.name === product);
+        if (pInfo) {
+          const forecastData = new Array(monthOrder.length - 1).fill(null);
+          const lastSales = salesHistory.filter(s => s.product === product).sort((a, b) => a.monthIdx - b.monthIdx);
+          forecastData.push(lastSales[lastSales.length - 1]?.units_sold || null);
+          forecastData.push(pInfo.forecast_units);
+
+          salesDatasets.push({
+            label: 'Forecast (Next Month)',
+            data: forecastData,
+            borderColor: '#f59e0b',
+            borderWidth: 2.5,
+            borderDash: [8, 4],
+            tension: 0.4,
+            pointRadius: 6,
+            pointStyle: 'circle',
+            pointBackgroundColor: '#f59e0b'
+          });
+        }
+      }
+
+      const labels = [...monthOrder];
+      if (product) labels.push('Sep-26 (proj.)');
+
+      salesCharts.line = new Chart(document.getElementById('salesLineChart'), {
+        type: 'line',
+        data: { labels, datasets: salesDatasets },
+        options: { ...chartOptions, plugins: { ...chartOptions.plugins, title: { display: false } } }
+      });
+
+      // 2. Profit % Bar Chart
+      const profitDatasets = filteredProducts.map((p, idx) => {
+        const pSales = salesHistory.filter(s => s.product === p).sort((a, b) => a.monthIdx - b.monthIdx);
+        return {
+          label: p,
+          data: pSales.map(s => s.profit_pct),
+          backgroundColor: chartColors[idx % chartColors.length] + 'cc',
+          borderRadius: 6,
+          borderSkipped: false
+        };
+      });
+
+      salesCharts.profit = new Chart(document.getElementById('profitBarChart'), {
+        type: 'bar',
+        data: { labels: monthOrder, datasets: profitDatasets },
+        options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, min: 45, max: 65, ticks: { callback: v => v + '%', font: { family: 'Inter', size: 11 } } } } }
+      });
+
+      // 3. Revenue vs Cost
+      if (product) {
+        const pSales = salesHistory.filter(s => s.product === product).sort((a, b) => a.monthIdx - b.monthIdx);
+        salesCharts.revCost = new Chart(document.getElementById('revCostChart'), {
+          type: 'bar',
+          data: {
+            labels: monthOrder,
+            datasets: [
+              { label: 'Revenue', data: pSales.map(s => s.revenue), backgroundColor: '#6366f1cc', borderRadius: 6, borderSkipped: false },
+              { label: 'Cost', data: pSales.map(s => s.cost), backgroundColor: '#f43f5ecc', borderRadius: 6, borderSkipped: false }
+            ]
+          },
+          options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, ticks: { callback: v => '₹' + (v / 1000).toFixed(0) + 'K', font: { family: 'Inter', size: 11 } } } } }
+        });
+      } else {
+        const aggRev = {}, aggCost = {};
+        monthOrder.forEach(m => { aggRev[m] = 0; aggCost[m] = 0; });
+        salesHistory.forEach(s => {
+          if (aggRev[s.month] !== undefined) { aggRev[s.month] += s.revenue; aggCost[s.month] += s.cost; }
+        });
+        salesCharts.revCost = new Chart(document.getElementById('revCostChart'), {
+          type: 'bar',
+          data: {
+            labels: monthOrder,
+            datasets: [
+              { label: 'Revenue', data: monthOrder.map(m => aggRev[m]), backgroundColor: '#6366f1cc', borderRadius: 6, borderSkipped: false },
+              { label: 'Cost', data: monthOrder.map(m => aggCost[m]), backgroundColor: '#f43f5ecc', borderRadius: 6, borderSkipped: false }
+            ]
+          },
+          options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, ticks: { callback: v => '₹' + (v / 1000).toFixed(0) + 'K', font: { family: 'Inter', size: 11 } } } } }
+        });
+      }
+
+      // 4. Forecast chart
+      const forecastProducts = product ? [products.find(p => p.name === product)].filter(Boolean) : products;
+      salesCharts.forecast = new Chart(document.getElementById('forecastChart'), {
+        type: 'bar',
+        data: {
+          labels: forecastProducts.map(p => p.name),
+          datasets: [
+            {
+              label: 'Forecast Units (Next Month)',
+              data: forecastProducts.map(p => p.forecast_units),
+              backgroundColor: forecastProducts.map((_, i) => chartColors[i % chartColors.length] + 'cc'),
+              borderRadius: 10,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          ...chartOptions,
+          indexAxis: 'y',
+          plugins: {
+            ...chartOptions.plugins,
+            tooltip: {
+              callbacks: {
+                afterLabel: (ctx) => {
+                  const p = forecastProducts[ctx.dataIndex];
+                  return p ? 'Revenue: ' + fmt(p.forecast_revenue) + '\nProfit: ' + fmt(p.forecast_profit) + ' (' + fmtPct(p.forecast_profit_pct) + ')' : '';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // ========================================================
+    // INITIALIZE DASHBOARD
+    // ========================================================
+    
+    // Toggle YoY Separate Comparison Space in Sales & Analytics
+    const btnToggleYoY = document.getElementById('btnToggleYoYSpace');
+    const btnCloseYoY = document.getElementById('btnCloseYoYSpace');
+    const yoySpace = document.getElementById('yoyComparisonSpace');
+
+    if (btnToggleYoY && yoySpace) {
+      btnToggleYoY.onclick = () => {
+        if (yoySpace.style.display === 'none' || !yoySpace.style.display) {
+          yoySpace.style.display = 'block';
+          btnToggleYoY.textContent = '✕ Close Comparison Space';
+          yoySpace.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          yoySpace.style.display = 'none';
+          btnToggleYoY.textContent = '⚖️ Open Previous Year vs This Year Comparison Space';
+        }
+      };
+    }
+
+    if (btnCloseYoY && yoySpace) {
+      btnCloseYoY.onclick = () => {
+        yoySpace.style.display = 'none';
+        if (btnToggleYoY) btnToggleYoY.textContent = '⚖️ Open Previous Year vs This Year Comparison Space';
+      };
+    }
+
+    function initDashboard() {
+      populateFilters();
+      populateOptimizerDropdown();
+      populatePurchaseTabDropdown();
+      populateSalesDropdown();
+      renderOverview();
+      renderVendorTable();
+
+      // Set last updated
+      document.getElementById('lastUpdated').textContent = 'Updated: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    initDashboard();
+    loadStoredDataset();
+  </script>
+</body>
+
+</html>
